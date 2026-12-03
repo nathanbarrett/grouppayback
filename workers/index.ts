@@ -11,6 +11,12 @@ export default {
   const origin = request.headers.get('Origin')
   const allowed = [PUBLIC_ORIGIN,...(env.ALLOWED_ORIGINS?.split(',') ?? [])]
   const cors = (response: Response) => {
+   // API responses are JSON only: never sniffed, framed, or allowed to load anything.
+   response.headers.set('X-Content-Type-Options','nosniff')
+   response.headers.set('X-Frame-Options','DENY')
+   response.headers.set('Referrer-Policy','no-referrer')
+   response.headers.set('Strict-Transport-Security','max-age=31536000')
+   response.headers.set('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'")
    response.headers.set('Vary','Origin')
    if (origin && allowed.includes(origin)) response.headers.set('Access-Control-Allow-Origin',origin)
    response.headers.set('Access-Control-Allow-Methods','GET, POST, PUT, OPTIONS')
